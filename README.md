@@ -24,7 +24,8 @@
 - Последовательная конвертация через Microsoft Word Interop.
 
 ## Технологии
-WPF (MVVM)
+WPF (MVVM)  
+.NET 10  
 Microsoft.Office.Interop.Word (COM)
 
 ## Известные ограничения

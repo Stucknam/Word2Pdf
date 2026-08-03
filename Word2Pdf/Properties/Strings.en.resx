@@ -147,4 +147,7 @@
   <data name="AddFileBtn" xml:space="preserve">
     <value>Add files</value>
   </data>
+  <data name="CancelBtn" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
 </root>

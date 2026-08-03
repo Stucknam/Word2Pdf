@@ -88,9 +88,50 @@
                 <DataGridTemplateColumn Header="" Width="40">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Image Width="20" Height="20"
-                           Source="{Binding Status, Converter={StaticResource StatusToIconConverter}}"/>
-                        </DataTemplate>
+                                <Image Width="20" Height="20"
+                                       Source="{Binding Status, Converter={StaticResource StatusToIconConverter}}"
+                                       RenderTransformOrigin="0.5, 0.5">
+                                    <Image.RenderTransform>
+                                        <RotateTransform x:Name="rt" Angle="0" />
+                                    </Image.RenderTransform>
+                                    <Image.Style>
+                                        <Style TargetType="Image">
+                                            <Style.Triggers>
+
+                                                <!-- Когда статус InProgress — запускаем анимацию -->
+                                                <DataTrigger Binding="{Binding Status}" Value="InProgress">
+                                                    <DataTrigger.EnterActions>
+                                                        <BeginStoryboard x:Name="SpinImage">
+                                                            <Storyboard RepeatBehavior="Forever">
+                                                                <DoubleAnimationUsingKeyFrames
+                                                                    Storyboard.TargetProperty="RenderTransform.Angle">
+
+                                                                    <!-- Старт -->
+                                                                    <SplineDoubleKeyFrame KeyTime="0:0:0"
+                                                                        Value="0"
+                                                                        KeySpline="0.0,0.0 0.5,1.0"/>
+
+                                                                    <!-- Конец полного оборота -->
+                                                                    <SplineDoubleKeyFrame KeyTime="0:0:1"
+                                                                        Value="360"
+                                                                        KeySpline="0.2,0.0 0.8,1.0"/>
+
+                                                                </DoubleAnimationUsingKeyFrames>
+                                                            </Storyboard>
+                                                        </BeginStoryboard>
+                                                    </DataTrigger.EnterActions>
+
+                                                    <!-- Когда статус НЕ InProgress — останавливаем -->
+                                                    <DataTrigger.ExitActions>
+                                                        <StopStoryboard BeginStoryboardName="SpinImage"/>
+                                                    </DataTrigger.ExitActions>
+                                                </DataTrigger>
+
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Image.Style>
+                                </Image>
+                            </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
 
@@ -121,7 +162,9 @@
             <Button Grid.Column="1" Content="{x:Static res:Strings.ClearDoneBtn}" Style="{StaticResource BottomButton}" Command="{Binding ClearFinishedCommand}" Margin="5"/>
             <Button Grid.Column="2" Content="{x:Static res:Strings.ClearListBtn}" Style="{StaticResource BottomButton}" Command="{Binding ClearAllCommand}" Margin="5"/>
             <ProgressBar Grid.Column="3" Width="100" Height="30" Value="{Binding OverallProgress}" Style="{StaticResource BottomProgressBar}" Margin="5"/>
-            <Button Grid.Column="4" Content="{x:Static res:Strings.ConvertBtn}" Style="{StaticResource BottomButton}" Command="{Binding ConvertCommand}" Margin="5"/>
+            <Button Grid.Column="4" Content="{x:Static res:Strings.ConvertBtn}" Style="{StaticResource BottomButton}" Command="{Binding ConvertCommand}" Margin="5" Visibility="{Binding ConvertBtnVisibility}"/>
+            <Button Grid.Column="4" Content="{x:Static res:Strings.CancelBtn}" Style="{StaticResource BottomButton}" Command="{Binding CancelCommand}" Margin="5" Visibility="{Binding CancelBtnVisibility}"/>
         </Grid>
     </DockPanel>
 </Window>
+

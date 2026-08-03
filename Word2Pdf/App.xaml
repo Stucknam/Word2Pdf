@@ -8,7 +8,6 @@
         <res:ProgressWidthConverter x:Key="ProgressWidthConverter"/>
         <res:StatusToIconConverter x:Key="StatusToIconConverter"/>
 
-
         <Style x:Key="BottomButton" TargetType="Button">
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="Background" Value="#2A2A2A"/>

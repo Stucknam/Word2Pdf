@@ -19,14 +19,17 @@ namespace Word2Pdf.Services
                 System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("ru-RU");
             }
 
+            
             var oldWindow = Application.Current.MainWindow;
+            Application.Current.Resources.MergedDictionaries.Clear();
 
             var newWindow = App.AppHost.Services.GetRequiredService<MainWindow>();
             Application.Current.MainWindow = newWindow;
 
             newWindow.Show();
+            oldWindow.Content = null;
             oldWindow.Close();
-
+            GC.Collect();
         }
     }
 }

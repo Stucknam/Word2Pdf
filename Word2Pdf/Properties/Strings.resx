@@ -149,4 +149,7 @@
   <data name="AddFileBtn" xml:space="preserve">
     <value>Добавить файлы</value>
   </data>
+  <data name="CancelBtn" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
 </root>

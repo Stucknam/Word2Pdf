@@ -70,6 +70,15 @@ namespace Word2Pdf.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Отмена.
+        /// </summary>
+        public static string CancelBtn {
+            get {
+                return ResourceManager.GetString("CancelBtn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to После смены языка список файлов очистится. Хотите продолжить?.
         /// </summary>
         public static string ChangeLanguageMessage {

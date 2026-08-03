@@ -3,7 +3,9 @@ using Microsoft.Extensions.Hosting;
 using System.Configuration;
 using System.Data;
 using System.Windows;
+using Word2Pdf.Interfaces;
 using Word2Pdf.Services;
+using Word2Pdf.Services.Test;
 using Word2Pdf.ViewModels;
 
 namespace Word2Pdf
@@ -26,7 +28,8 @@ namespace Word2Pdf
                 {
                     services.AddSingleton<ILanguageService, LanguageService>();
                     services.AddSingleton<IConverterService, ConverterService>();
-                    services.AddSingleton<MainViewModel>();
+                    services.AddSingleton<IComWrapper, WordComWrapper>();
+                    services.AddTransient<MainViewModel>();
                     services.AddTransient<MainWindow>();
 
                 }).Build();

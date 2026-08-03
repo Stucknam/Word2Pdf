@@ -1,18 +1,27 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using Word2Pdf.Interfaces;
 
 
 namespace Word2Pdf.Services
 {
-    public static class WordComWrapper
+    public class WordComWrapper: IComWrapper
+
     {
-        public static void Convert(string input, string output)
+        public void Convert(string input, string output, CancellationToken token)
         {
+            if (token.IsCancellationRequested)
+                return;
             var word = new Microsoft.Office.Interop.Word.Application();
             try
             {
+                token.ThrowIfCancellationRequested();
+
                 var doc = word.Documents.Open(input);
+
+                token.ThrowIfCancellationRequested();
+
                 doc.ExportAsFixedFormat(output,
                     Microsoft.Office.Interop.Word.WdExportFormat.wdExportFormatPDF);
                 doc.Close();

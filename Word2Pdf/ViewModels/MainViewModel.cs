@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.ComponentModel;
-using System.IO;
 using System.Runtime.CompilerServices;
-using System.Text;
 using System.Windows;
 using System.Windows.Input;
 using Word2Pdf.Commands;
@@ -13,11 +10,12 @@ using Word2Pdf.Services;
 
 namespace Word2Pdf.ViewModels
 {
-    public class MainViewModel : INotifyPropertyChanged
+    public class MainViewModel : INotifyPropertyChanged, IDisposable
     {
         private readonly IConverterService _converterService;
         private readonly ILanguageService _languageService;
-        
+        private CancellationTokenSource? _cts;
+
         private FileItem _selectedFile;
         public FileItem SelectedFile
         {
@@ -44,11 +42,20 @@ namespace Word2Pdf.ViewModels
             }
         }
 
+        public bool IsConverting => Files.Any(f => f.Status == ConvertingStatus.InProgress);
+
+        public Visibility ConvertBtnVisibility =>
+            IsConverting ? Visibility.Hidden : Visibility.Visible;
+
+        public Visibility CancelBtnVisibility =>
+            IsConverting ? Visibility.Visible : Visibility.Collapsed;
+
         public ICommand ConvertCommand { get; }
         public ICommand ClearFinishedCommand { get; }
         public ICommand ClearAllCommand { get; }
         public ICommand ChangeLanguageCommand { get; }
-        public ICommand AddFileCommand {  get; }
+        public ICommand AddFileCommand { get; }
+        public ICommand CancelCommand { get; }
 
 
         public MainViewModel(IConverterService converterService, ILanguageService languageService)
@@ -61,28 +68,49 @@ namespace Word2Pdf.ViewModels
             ClearAllCommand = new RelayCommand(ClearAll);
             ChangeLanguageCommand = new RelayCommand(ChangeLanguage);
             AddFileCommand = new RelayCommand(AddFile);
-            _converterService.ProgressChanged += p => OverallProgress = p;
+            CancelCommand = new RelayCommand(Cancel);
 
+            _converterService.ProgressChanged += OnProgressChanged;
+
+            Files.CollectionChanged += OnFilesCollectionChanged;
         }
+
 
         private async void Convert()
         {
-            await _converterService.ConvertAsync(Files, new CancellationToken());
+            _cts = new CancellationTokenSource();
+            try
+            {
+                await _converterService.ConvertAsync(Files, _cts.Token);
+            }
+            finally
+            {
+                _cts = null;
+            }
+
         }
 
         private void ClearFinished()
         {
             var convertedFiles = Files.Where(f => f.Status == ConvertingStatus.Completed).ToList();
-            
+
             foreach (var file in convertedFiles)
             {
                 Files.Remove(file);
             }
+            OverallProgress = 0;
         }
 
         private void ClearAll()
         {
             Files.Clear();
+            OverallProgress = 0;
+        }
+
+        private void Cancel()
+        {
+            _cts?.Cancel();
+
         }
 
         private void ChangeLanguage()
@@ -152,6 +180,7 @@ namespace Word2Pdf.ViewModels
                     });
                 }
             }
+
         }
 
         public string GetOutputPath(string inputPath)
@@ -160,6 +189,50 @@ namespace Word2Pdf.ViewModels
             var nameWithoutExt = System.IO.Path.GetFileNameWithoutExtension(inputPath);
 
             return System.IO.Path.Combine(directory!, nameWithoutExt + ".pdf");
+        }
+
+        private void OnProgressChanged(int p)
+        {
+            OverallProgress = p;
+        }
+
+        private void OnFilesCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.NewItems != null)
+            {
+                OverallProgress = 0;
+
+                foreach (FileItem item in e.NewItems)
+                    item.PropertyChanged += OnFileItemChanged;
+            }
+
+            if (e.OldItems != null)
+            {
+                foreach (FileItem item in e.OldItems)
+                    item.PropertyChanged -= OnFileItemChanged;
+            }
+        }
+
+        private void OnFileItemChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(FileItem.Status))
+            {
+                OnPropertyChanged(nameof(IsConverting));
+                OnPropertyChanged(nameof(CancelBtnVisibility));
+                OnPropertyChanged(nameof(ConvertBtnVisibility));
+            }
+        }
+
+        public void Dispose()
+        {
+            _converterService.ProgressChanged -= OnProgressChanged;
+            Files.CollectionChanged -= OnFilesCollectionChanged;
+
+            foreach (var item in Files)
+                item.PropertyChanged -= OnFileItemChanged;
+
+            _cts?.Cancel();
+            _cts?.Dispose();
         }
 
     }

@@ -40,35 +40,15 @@ namespace Word2Pdf
             DwmSetWindowAttribute(windowHandle, DWMWA_USE_IMMERSIVE_DARK_MODE, ref useDark, sizeof(int));
         }
 
-        //private void DataGrid_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-        //{
-        //    var row = ItemsControl.ContainerFromElement((DataGrid)sender, e.OriginalSource as DependencyObject) as DataGridRow;
-        //    if (row == null)
-        //        return;
+        protected override void OnClosed(EventArgs e)
+        {
+            if (DataContext is IDisposable disposable)
+                disposable.Dispose();
 
-        //    var item = row.Item as FileItem;
-        //    if (item == null)
-        //        return;
+            DataContext = null;
+            base.OnClosed(e);
+        }
 
-        //    // Если это пустая строка — открываем диалог
-        //    if (string.IsNullOrEmpty(item.FilePath))
-        //    {
-        //        var dialog = new Microsoft.Win32.OpenFileDialog
-        //        {
-        //            Filter = "Word Documents (*.docx)|*.docx"
-        //        };
-
-        //        if (dialog.ShowDialog() == true)
-        //        {
-        //            item.FilePath = dialog.FileName;
-        //            item.OutputPath = GetOutputPath(dialog.FileName);
-        //            item.Status = ConvertingStatus.NotStarted;
-        //        }
-
-        //        // Чтобы DataGrid не пытался редактировать ячейку
-        //        e.Handled = true;
-        //    }
-        //}
 
         private void DataGrid_DragOver(object sender, DragEventArgs e)
         {

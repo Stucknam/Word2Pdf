@@ -8,28 +8,22 @@ namespace Word2Pdf.Services
     {
         public void ChangeLanguage()
         {
-            if (System.Globalization.CultureInfo.CurrentCulture.Name == "ru-RU")
-            {
-                System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("en-US");
-                System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("en-US");
-            }
-            else
-            {
-                System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("ru-RU");
-                System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("ru-RU");
-            }
 
+            var culture = System.Globalization.CultureInfo.CurrentCulture.Name == "ru-RU" 
+                ? System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("en-US")
+                : System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("ru-RU");
+
+            System.Globalization.CultureInfo.CurrentCulture = culture;
+            System.Globalization.CultureInfo.CurrentUICulture = culture;
             
             var oldWindow = Application.Current.MainWindow;
-            Application.Current.Resources.MergedDictionaries.Clear();
 
             var newWindow = App.AppHost.Services.GetRequiredService<MainWindow>();
             Application.Current.MainWindow = newWindow;
 
-            newWindow.Show();
-            oldWindow.Content = null;
             oldWindow.Close();
-            GC.Collect();
+            newWindow.Show();
+
         }
     }
 }

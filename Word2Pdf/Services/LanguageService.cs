@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
-using Word2Pdf.ViewModels;
 
 namespace Word2Pdf.Services
 {

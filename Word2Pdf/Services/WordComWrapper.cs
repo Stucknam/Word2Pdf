@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using Word2Pdf.Infrastructure;
 using Word2Pdf.Interfaces;
 
 
@@ -11,6 +12,9 @@ namespace Word2Pdf.Services
     {
         public void Convert(string input, string output, CancellationToken token)
         {
+            if(!WordChecker.IsAvailable)
+                throw new InvalidOperationException("Microsoft Word не установлен.");
+
             if (token.IsCancellationRequested)
                 return;
             var word = new Microsoft.Office.Interop.Word.Application();

@@ -1,11 +1,9 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using System.Configuration;
-using System.Data;
 using System.Windows;
+using Word2Pdf.Infrastructure;
 using Word2Pdf.Interfaces;
 using Word2Pdf.Services;
-using Word2Pdf.Services.Test;
 using Word2Pdf.ViewModels;
 
 namespace Word2Pdf
@@ -13,10 +11,6 @@ namespace Word2Pdf
     /// <summary>
     /// Interaction logic for App.xaml
     /// </summary>
-
-   
-
-
     public partial class App : Application
     {
         public static IHost AppHost { get; private set; } = null!;
@@ -41,6 +35,11 @@ namespace Word2Pdf
             var mainWindow = AppHost.Services.GetRequiredService<MainWindow>();
             mainWindow.Show();
             base.OnStartup(e);
+            if (!WordChecker.IsAvailable)
+            {
+                MessageBox.Show("Microsoft Word не найден. Конвертация невозможна.");
+                Shutdown();
+            }
         }
 
         protected override async void OnExit(ExitEventArgs e)
